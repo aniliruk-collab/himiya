@@ -389,7 +389,7 @@ const EXAM='2027-06-01';
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:(m>=2&&m<=4&&(h<10||h>=20)?b:c)};
 const KEY='chemEge.cabinet.v1';
 // Адрес веб-приложения Google Apps Script (таблица с результатами). Пусто — результаты только на устройстве.
-const SHEET='';
+const SHEET='https://script.google.com/macros/s/AKfycbw3ok0nvIhJ4YdolM2JIG3fKoyUgi90lusTPbctJsk9-o3RDZQPMlxymDItIGRHzVNq/exec';
 let S={hw:{},draft:{},q:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
