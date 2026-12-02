@@ -442,7 +442,7 @@ function header(){
   const pct=tot.m?Math.round(tot.s/tot.m*100)+' %':'—';
   const dl=Math.round((pd(EXAM)-pd(today))/864e5);
   const exTxt=dl>0?'<span>До ЕГЭ: <b>'+dl+' '+plural(dl,'день','дня','дней')+'</b></span>':(dl===0?'<span><b>ЕГЭ сегодня</b></span>':'');
-  if(!nx){el.innerHTML='<div class="lbl">Декабрьский блок завершён</div><div class="t">Следующий блок с 11 января: реакции и растворы</div><div class="row">'+exTxt+'<span>Домашек сдано: <b>'+done+' из '+L.length+'</b></span><span>Средний результат: <b>'+pct+'</b></span></div>';return}
+  if(!nx){el.innerHTML='<div class="lbl">Декабрьский блок завершён</div><div class="t">Следующий блок с 12 января: реакции и растворы</div><div class="row">'+exTxt+'<span>Домашек сдано: <b>'+done+' из '+L.length+'</b></span><span>Средний результат: <b>'+pct+'</b></span></div>';return}
   const hwDue=L.filter(l=>l.d<nx.d&&l.n<TEST).pop();
   el.innerHTML='<div class="lbl">'+(nx.d===today?'Занятие сегодня':'Ближайшее занятие')+'</div><div class="t">'+fd(nx.d)+' · '+nx.t+'</div><div class="row">'+(hwDue?'<span>К нему: ДЗ № '+hwDue.n+(scoreTxt(hwDue.n)?' — сдано, '+scoreTxt(hwDue.n):' — не сдано')+'</span>':'<span>Домашка выдаётся после занятия</span>')+exTxt+'<span>Домашек сдано: <b>'+done+' из '+L.length+'</b></span><span>Средний результат: <b>'+pct+'</b></span></div>';
 }
