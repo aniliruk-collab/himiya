@@ -2,7 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1857c9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Химия ЕГЭ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <title>Кабинет химии ЕГЭ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +24,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.sym,.big{font-family:Unbounded,"Golos Text",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1}
 h1{font-size:clamp(30px,5vw,46px);margin:0;font-weight:700}
@@ -26,7 +32,10 @@ h2{font-size:clamp(22px,3vw,30px);margin:0 0 14px;font-weight:700}
 h3{font-size:18px;margin:0 0 8px;font-weight:500}
 p{margin:0 0 10px}
 .wrap{max-width:1240px;margin:0 auto}
-.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px,env(safe-area-inset-right)) clamp(22px,3.5vw,44px) max(5vw,16px,env(safe-area-inset-left))}
+.top.band{padding-top:max(clamp(22px,3.5vw,44px),env(safe-area-inset-top))}
+footer.band{padding-bottom:max(clamp(22px,3.5vw,44px),env(safe-area-inset-bottom))}
+a,button,input,.tile{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .top{background:var(--cu);color:#fff}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end}
 .top .sub{opacity:.85;margin-top:8px}
@@ -44,7 +53,8 @@ nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid v
 .cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cal .hd{grid-column:1/-1;font-size:13px;color:var(--mut);font-weight:600;padding:6px 0 0 4px}
 .tile{position:relative;display:block;width:100%;text-align:left;border:2px solid transparent;border-radius:10px;padding:10px 10px 9px;min-height:118px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .15s}
-.tile:hover{transform:translateY(-2px)}
+@media(hover:hover){.tile:hover{transform:translateY(-2px)}}
+.tile:active{transform:scale(.98)}
 .tile.a{background:var(--a)}.tile.b{background:var(--b)}.tile.c{background:var(--c)}
 .tile .no{font-size:13px;font-weight:600}
 .tile .dt{position:absolute;top:10px;right:10px;font-size:13px;white-space:nowrap}
@@ -86,7 +96,8 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lv{font-weight:700;font-size:13px}
 .hwl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .hwc{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none;background:var(--card)}
-.hwc:hover{border-color:var(--cu)}
+@media(hover:hover){.hwc:hover{border-color:var(--cu)}}
+.hwc:active{border-color:var(--cu)}
 .hwc .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
 .hwc .t{font-weight:600;margin:4px 0}
 .sc{font-weight:700;white-space:nowrap}
@@ -132,8 +143,22 @@ svg .ar{font-size:17px;font-weight:700}
 .ex{background:var(--card);border-radius:10px;padding:12px 14px;margin-top:8px}
 .note{font-size:14px;color:var(--mut);margin-top:22px;max-width:70ch}
 footer{border-top:1px solid var(--line)}
-@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.top .wrap{grid-template-columns:minmax(0,1fr)}.month{grid-template-columns:minmax(0,1fr);gap:6px}.cov{grid-template-columns:repeat(9,minmax(0,1fr))}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.mt{grid-template-columns:minmax(0,1fr)}.tile{min-height:104px;padding:8px}.tile .dt{top:8px;right:8px}}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.grid2>.panel{order:-1}.top .wrap{grid-template-columns:minmax(0,1fr)}.month{grid-template-columns:minmax(0,1fr);gap:6px}.cov{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(min-width:601px) and (max-width:1100px){.cal{gap:8px}.tile .sym{font-size:clamp(28px,4.4vw,38px)}.hwl{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.th{max-width:none}figure svg{max-width:600px}}
+@media(max-width:600px){
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 max(8px,env(safe-area-inset-left))}
+nav a{padding:10px 4px 8px;font-size:13px;line-height:1.2;text-align:center;display:flex;align-items:center;justify-content:center}
+.next{padding:12px 14px}.next .t{font-size:17px}.next .row{font-size:13px;gap:4px 14px}
+.top .wrap{gap:14px}
+table.stack thead{display:none}
+table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+table.stack tr{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-bottom:8px}
+table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right;white-space:normal!important}
+table.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;font-weight:600;text-align:left}
+.ans input{flex:1 1 9em;width:auto}
+.btns .btn{flex:1 1 auto}
+.score .big{font-size:28px}
+table{font-size:13px}th,td{padding:6px 4px}.mt{grid-template-columns:minmax(0,1fr)}.tile{min-height:104px;padding:8px}.tile .dt{top:8px;right:8px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
 </style>
 </head>
@@ -440,7 +465,7 @@ function plan(){
   const hwBtn=l.n===TEST?'<a class="btn" href="#hw-'+TEST+'">Открыть контрольную</a>':'<a class="btn" href="#hw-'+l.n+'">Домашка № '+l.n+'</a>';
   view.innerHTML='<div class="grid2"><section><h2>Декабрь: план занятий</h2><div class="cal" id="cal">'+cells+'</div><div class="legend"><span><i style="background:var(--a)"></i>Строение атома и вещества</span><span><i style="background:var(--b)"></i>Расчёты и классы веществ</span><span><i style="background:var(--c)"></i>Контроль</span><span><i style="background:none;border:2px solid var(--acc)"></i>Ближайшее занятие</span></div></section>'+
   '<section class="panel"><div class="muted">Занятие '+l.n+' · '+fd(l.d)+'</div><h2 style="margin-top:6px">'+l.t+'</h2><div class="muted">Задания ЕГЭ</div><div class="chips">'+l.e.map(n=>'<span class="chip">№ '+n+'</span>').join('')+'</div><h3>Что разбираем</h3><ul class="pts">'+l.p.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="btns">'+(TH[l.n]?'<a class="btn" href="#th-'+l.n+'">Теория с картинками</a>':'')+hwBtn.replace('class="btn"',TH[l.n]?'class="btn ghost"':'class="btn"')+'<span class="muted">'+(r?'Первая попытка: '+r.s+' из '+r.m:(l.n<TEST?'Сдать до '+fd(due(l.n)):'Пишем на занятии'))+'</span></div></section></div>';
-  document.getElementById('cal').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b){sel=+b.dataset.n;plan()}});
+  document.getElementById('cal').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b){sel=+b.dataset.n;plan();if(matchMedia('(max-width:860px)').matches)document.querySelector('.grid2>.panel').scrollIntoView({behavior:'smooth',block:'start'})}});
 }
 
 function course(){
@@ -496,7 +521,7 @@ function hw(id){
 function exam(){
   const mm={};M.forEach(m=>m.e.forEach(n=>mm[n]=m.n));
   view.innerHTML='<h2>ЕГЭ по химии: вторник, 1 июня 2027</h2><div class="figs"><div class="fig"><div class="big">34</div><div>задания: 28 с кратким ответом и 6 с развёрнутым</div></div><div class="fig"><div class="big">56</div><div>первичных баллов максимум</div></div><div class="fig"><div class="big">3:30</div><div>часа на всю работу</div></div><div class="fig"><div class="big">18 · 10 · 6</div><div>заданий базового, повышенного и высокого уровня</div></div></div><p>На экзамене выдают Периодическую систему, таблицу растворимости и ряд напряжений металлов; можно пользоваться непрограммируемым калькулятором.</p>'+
-  '<h3 style="margin-top:24px">Пробники</h3><div class="scroll"><table class="stack"><thead><tr><th>Дата</th><th>Что пишем</th><th class="n">Часть 1, из 36</th><th class="n">Часть 2, из 20</th><th class="n">Всего, из 56</th></tr></thead><tbody>'+P.map(p=>'<tr><td style="white-space:nowrap">'+p[0]+'</td><td>'+p[1]+'</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>').join('')+'</tbody></table></div>'+
+  '<h3 style="margin-top:24px">Пробники</h3><div class="scroll"><table class="stack"><thead><tr><th>Дата</th><th>Что пишем</th><th class="n">Часть 1, из 36</th><th class="n">Часть 2, из 20</th><th class="n">Всего, из 56</th></tr></thead><tbody>'+P.map(p=>'<tr><td data-l="Дата" style="white-space:nowrap">'+p[0]+'</td><td data-l="Что пишем">'+p[1]+'</td><td class="n" data-l="Часть 1, из 36">—</td><td class="n" data-l="Часть 2, из 20">—</td><td class="n" data-l="Всего, из 56">—</td></tr>').join('')+'</tbody></table></div>'+
   '<h3 style="margin-top:28px">Все задания</h3><div class="scroll"><table><thead><tr><th class="n">№</th><th>Что проверяет</th><th>Уровень</th><th class="n">Балл</th><th>Проходим</th></tr></thead><tbody>'+T.map(t=>'<tr><td class="n">'+t[0]+'</td><td>'+t[1]+'</td><td class="lv">'+({Б:'базовый',П:'повышенный',В:'высокий'})[t[2]]+'</td><td class="n">'+t[3]+'</td><td style="white-space:nowrap">'+mm[t[0]]+'</td></tr>').join('')+'</tbody></table></div><p class="note">Задания 6–8, 14, 15, 22–24 стоят 2 балла: одна ошибка в позиции — 1 балл. В заданиях 1, 3, 4, 11, 12, 13, 18 порядок цифр не важен.</p>';
 }
 
