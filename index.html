@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кабинет химии ЕГЭ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: calm study companion for a school student and their tutor
+   IDEA the periodic table: every lesson is an element cell with its number and symbol
+   PICTURE December drawn as a table of element tiles (Mon/Wed/Fri x 5 weeks), coloured by block, marked by status
+   COLOUR white ground, ink, copper-sulfate blue band; tile blocks pink/yellow/blue like s-, p-, d-blocks; flame orange for the next lesson
+   TYPE Unbounded for symbols and titles + Golos Text for reading
+   LAYOUT blue band with title and next lesson; tabs; tiles left, lesson card right; phone stacks tiles then card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1120);--ink:light-dark(#121620,#e8edf7);--mut:light-dark(#566074,#9aa6bd);--line:light-dark(#e2e6ee,#25304a);--card:light-dark(#f5f7fb,#131a2c);--cu:light-dark(#1857c9,#1a4aa6);--acc:#ff5a1f;--a:light-dark(#ffd6de,#4d2531);--b:light-dark(#ffe7a1,#4a3c14);--c:light-dark(#cfe1ff,#1d3459);--ok:light-dark(#137a47,#55d692);--bad:light-dark(#c42424,#ff8080);--m1:light-dark(#ffd6de,#4d2531);--m2:light-dark(#ffe7a1,#4a3c14);--m3:light-dark(#cfe1ff,#1d3459);--m4:light-dark(#e2d6ff,#3a2d63);--m5:light-dark(#ffd9b5,#59391c);--m6:light-dark(#c9eef2,#1c4a50)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.sym,.big{font-family:Unbounded,"Golos Text",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(30px,5vw,46px);margin:0;font-weight:700}
+h2{font-size:clamp(22px,3vw,30px);margin:0 0 14px;font-weight:700}
+h3{font-size:18px;margin:0 0 8px;font-weight:500}
+p{margin:0 0 10px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.top{background:var(--cu);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end}
+.top .sub{opacity:.85;margin-top:8px}
+.next{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:16px 18px}
+.next .lbl{font-size:13px;opacity:.85}
+.next .t{font-size:19px;font-weight:600;margin:2px 0 6px}
+.next .row{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+.next b{font-family:Unbounded,sans-serif;font-weight:500}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;padding:14px 14px 12px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--cu)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cal .hd{grid-column:1/-1;font-size:13px;color:var(--mut);font-weight:600;padding:6px 0 0 4px}
+.tile{position:relative;display:block;width:100%;text-align:left;border:2px solid transparent;border-radius:10px;padding:10px 10px 9px;min-height:118px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile.a{background:var(--a)}.tile.b{background:var(--b)}.tile.c{background:var(--c)}
+.tile .no{font-size:13px;font-weight:600}
+.tile .dt{position:absolute;top:10px;right:10px;font-size:13px;white-space:nowrap}
+.tile .sym{display:block;font-size:clamp(26px,3.6vw,38px);font-weight:700;margin:8px 0 4px}
+.tile .nm{display:block;font-size:13px;line-height:1.25}
+.tile .st{display:block;font-size:12px;margin-top:5px;font-weight:600}
+.tile.past{opacity:.72}
+.tile.next{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.tile.sel{border-color:var(--ink)}
+.tile.empty{border:2px dashed var(--line);cursor:default;background:none;color:var(--mut)}
+.tile.empty:hover{transform:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg);white-space:nowrap}
+ul.pts{margin:0 0 14px;padding-left:20px}
+ul.pts li{margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cu);color:#fff;font:600 16px "Golos Text",sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--mut);font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:22px}
+.fig{border-top:3px solid var(--ink);padding-top:8px}
+.fig .big{font-size:clamp(26px,4vw,36px);font-weight:700}
+.fig div:last-child{font-size:14px;color:var(--mut)}
+.cov{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:5px;margin:6px 0 10px}
+.cov div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 13px Unbounded,sans-serif}
+.month{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+.month h3{font-size:20px}
+.month .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.cols{columns:2 240px;column-gap:28px;padding-left:20px;margin:0 0 10px}
+.cols li{break-inside:avoid;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lv{font-weight:700;font-size:13px}
+.hwl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.hwc{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none;background:var(--card)}
+.hwc:hover{border-color:var(--cu)}
+.hwc .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
+.hwc .t{font-weight:600;margin:4px 0}
+.sc{font-weight:700;white-space:nowrap}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.q.good{border-color:var(--ok)}.q.wrong{border-color:var(--bad)}
+.q .qn{font:700 14px Unbounded,sans-serif;color:var(--cu)}
+.q ol{margin:6px 0 10px;padding-left:26px}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 20px;margin:6px 0 10px}
+.mt ol{margin:0}
+.mt ol.lt{list-style:none;padding-left:0}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ans label{font-weight:600}
+.ans input{font:16px "Golos Text",sans-serif;min-height:44px;width:12em;padding:0 12px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink)}
+.res{margin-top:10px;font-size:15px}
+.res .v{font-weight:700}
+.good .v{color:var(--ok)}.wrong .v{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;background:var(--card);border-radius:12px;padding:14px 18px;margin:14px 0}
+.score .big{font-size:34px;font-weight:700}
+textarea{width:100%;min-height:110px;font:14px/1.4 "Golos Text",sans-serif;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.th{max-width:780px}
+.th section{margin:22px 0}
+.th p{max-width:68ch}
+figure{margin:12px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+figure svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+figcaption{font-size:14px;color:var(--mut);margin-top:6px;text-align:center}
+svg text{fill:var(--ink);font:15px "Golos Text",sans-serif}
+svg .b{font-weight:700}
+svg .mut{fill:var(--mut);font-size:14px}
+svg .sym-w{fill:#fff;font-weight:700;text-anchor:middle;font-size:16px}
+svg .sym-w.sm{font-size:13px}
+svg .big1{font:700 24px Unbounded,sans-serif}
+svg .big2{font:700 52px Unbounded,sans-serif}
+svg .ar{font-size:17px;font-weight:700}
+.pp{fill:#e5484d}.nn{fill:#98a1b3}.ee{fill:#1857c9}
+.orb{fill:none;stroke:var(--mut);stroke-dasharray:4 4}
+.cellbg{fill:var(--b);stroke:var(--ink);stroke-width:1.5}
+.hr{fill:var(--a)}.hc{fill:var(--c)}.cl{fill:var(--card);stroke:var(--line)}
+.ob{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.ln{stroke:var(--mut);stroke-width:1}
+.arc{fill:none;stroke:var(--ink);stroke-width:2}
+.rem{background:var(--b);border-radius:12px;padding:14px 18px;margin:22px 0}
+.rem ul{margin:0;padding-left:20px}
+.ex{background:var(--card);border-radius:10px;padding:12px 14px;margin-top:8px}
+.note{font-size:14px;color:var(--mut);margin-top:22px;max-width:70ch}
+footer{border-top:1px solid var(--line)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.top .wrap{grid-template-columns:minmax(0,1fr)}.month{grid-template-columns:minmax(0,1fr);gap:6px}.cov{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.mt{grid-template-columns:minmax(0,1fr)}.tile{min-height:104px;padding:8px}.tile .dt{top:8px;right:8px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Химия ЕГЭ</h1>
+      <div class="sub">Личный кабинет · экзамен 1 июня 2027 · занятия вт, ср, сб</div>
+    </div>
+    <div class="next" id="next" aria-live="polite"></div>
+  </div>
+</header>
+<nav><div class="wrap" id="tabs">
+  <a href="#plan" data-v="plan">Ближайший план</a>
+  <a href="#course" data-v="course">Полный план</a>
+  <a href="#hw" data-v="hw">Домашка</a>
+  <a href="#exam" data-v="exam">ЕГЭ и пробники</a>
+</div></nav>
+<main class="band"><div class="wrap" id="view"></div></main>
+<footer class="band"><div class="wrap muted">Структура экзамена — по спецификации и кодификатору ФИПИ, ЕГЭ 2027 по химии: изменений по сравнению с 2026 годом нет.</div></footer>
+<script>
+{
+const L=[
+{n:1,d:'2026-12-02',h:1,s:'Ат',k:'a',t:'Таблица Менделеева: протоны, нейтроны, электроны',e:[1],p:['Порядковый номер элемента = заряд ядра = число протонов = число электронов в атоме.','Нейтроны: N = A − Z, где A — атомная масса из таблицы, округлённая до целых.','Период — строка таблицы: номер периода показывает, сколько у атома электронных слоёв.','Группа — столбец: у элементов главных подгрупп номер группы равен числу электронов на внешнем слое.','Атомную массу берём из таблицы и округляем до целых; у хлора — 35,5.']},
+{n:2,d:'2026-12-05',s:'Эл',k:'a',t:'Спаренные и неспаренные электроны',e:[1],p:['Орбитальные диаграммы: на одной орбитали не больше двух электронов с противоположными спинами.','Правило Хунда: электроны подуровня сначала занимают свободные орбитали поодиночке.','Неспаренные электроны: H, Li, Na — 1; C, O — 2; N — 3; He, Be, Mg, Ne — 0.','Решаем первые задания 1 ЕГЭ на элементах 1–20.']},
+{n:3,d:'2026-12-06',s:'Кф',k:'a',t:'Электронные формулы атомов 1–20',e:[1],p:['Электроны располагаются слоями: на 1-м слое до 2, на 2-м до 8; у элементов 1–20 на 3-м слое до 8, дальше начинается 4-й слой.','Подуровни: s — одна орбиталь, до 2 электронов; p — три орбитали, до 6 электронов. Порядок: 1s 2s 2p 3s 3p 4s.','Записываем формулу: Na — 1s²2s²2p⁶3s¹; Cl — 1s²2s²2p⁶3s²3p⁵.','У элементов главных подгрупп число внешних электронов равно номеру группы.']},
+{n:4,d:'2026-12-08',s:'Ио',k:'a',t:'Ионы и возбуждённое состояние',e:[1],p:['Катион (Na⁺) — атом отдал электроны: электронов меньше, чем протонов.','Анион (Cl⁻) — атом принял электроны: электронов больше, чем протонов.','У Na⁺, F⁻, O²⁻, Mg²⁺ и Ne одинаково по 10 электронов.','Возбуждённое состояние: электрон переходит с s на свободную p-орбиталь — у C становится 4 неспаренных.']},
+{n:5,d:'2026-12-09',s:'Пз',k:'a',t:'Периодический закон',e:[2],p:['В периоде слева направо радиус атома уменьшается, металлические свойства ослабевают, неметаллические усиливаются.','В группе сверху вниз радиус растёт, металлические свойства усиливаются.','Самые активные металлы — внизу слева (K, Rb, Cs), самый активный неметалл — фтор.','Решаем задание 2: выбрать три элемента одного периода или группы и расставить по порядку.']},
+{n:6,d:'2026-12-12',s:'Эо',k:'a',t:'Электроотрицательность и степень окисления',e:[2,3],p:['Электроотрицательность — способность атома притягивать электроны; самый электроотрицательный — F, за ним O, N, Cl.','У простого вещества степень окисления 0.','Постоянные степени окисления: F −1; Na, K +1; Mg, Ca +2; Al +3; обычно H +1 и O −2.','Сумма степеней окисления в молекуле равна 0.']},
+{n:7,d:'2026-12-15',s:'Со',k:'a',t:'Степень окисления в сложных веществах',e:[3],p:['Считаем по формуле: K₂Cr₂O₇ → 2·(+1) + 2x + 7·(−2) = 0 → x = +6.','Высшая степень окисления обычно равна номеру группы; низшая у неметаллов — номер группы минус 8.','Валентность не всегда равна степени окисления: в HNO₃ у азота +5, а валентность IV.','Решаем задание 3.']},
+{n:8,d:'2026-12-16',s:'Хс',k:'a',t:'Химическая связь',e:[4],p:['Ковалентная неполярная — между одинаковыми атомами неметалла: O₂, N₂, Cl₂.','Ковалентная полярная — между разными неметаллами: HCl, H₂O, CO₂.','Ионная — металл и неметалл: NaCl, CaO, KF; а также соли аммония.','Металлическая — в металлах. Водородная — между молекулами, где H связан с F, O или N.']},
+{n:9,d:'2026-12-19',s:'Рш',k:'a',t:'Кристаллические решётки',e:[4],p:['Молекулярная: I₂, CO₂, H₂O, сахар — легкоплавкие, летучие.','Атомная: алмаз, кремний, SiO₂, SiC — очень твёрдые и тугоплавкие.','Ионная: соли, щёлочи, оксиды металлов — твёрдые, тугоплавкие.','Металлическая: металлы — блеск, пластичность, проводят ток.']},
+{n:10,d:'2026-12-22',s:'Мл',k:'b',t:'Моль и молярная масса',e:[26,27,28],p:['Моль — порция вещества, в которой 6,02·10²³ частиц.','Молярная масса M (г/моль) — сумма атомных масс из таблицы: M(H₂O) = 2·1 + 16 = 18.','n = m / M, отсюда m = n · M.','Для газа при н.у.: V = n · 22,4 л. Это основа всех расчётных задач.']},
+{n:11,d:'2026-12-23',s:'Ок',k:'b',t:'Оксиды и кислоты: классы и названия',e:[5],p:['Оксид — вещество из двух элементов, один из которых кислород: CaO, SO₂, CO₂.','Основные оксиды образуют металлы (Na₂O, CaO), кислотные — неметаллы (SO₃, CO₂, P₂O₅); амфотерные — ZnO, Al₂O₃; несолеобразующие — CO, NO, N₂O.','Кислоты: HCl — соляная, H₂SO₄ — серная, HNO₃ — азотная, H₂CO₃ — угольная, H₃PO₄ — фосфорная.','Сильные кислоты: HCl, HNO₃, H₂SO₄; слабые: H₂S, H₂CO₃, HF.']},
+{n:12,d:'2026-12-26',s:'Сл',k:'b',t:'Основания и соли: классы и названия',e:[5],p:['Основания — металл и группы OH: NaOH, Ca(OH)₂, Cu(OH)₂. Щёлочи — растворимые: NaOH, KOH, Ca(OH)₂, Ba(OH)₂.','Соль — металл и кислотный остаток: Cl — хлорид, SO₄ — сульфат, SO₃ — сульфит, S — сульфид, NO₃ — нитрат, CO₃ — карбонат, PO₄ — фосфат.','Кислые соли содержат H (NaHCO₃), основные — OH ((CuOH)₂CO₃).','Тривиальные названия: поваренная соль, питьевая сода, гашёная известь, медный купорос.']},
+{n:13,d:'2026-12-29',s:'Пв',k:'c',t:'Повторение: задания 1–5',e:[1,2,3,4,5],p:['Разбираем ошибки из домашек декабря.','Решаем по 2–3 задания каждого номера 1–5 в формате ЕГЭ.','Повторяем расчёты: M, n = m / M, V = n · 22,4.']},
+{n:14,d:'2026-12-30',s:'Кр',k:'c',t:'Контрольная по блоку',e:[1,2,3,4,5],p:['8 заданий в формате ЕГЭ по темам декабря, 45 минут.','Затем разбор ошибок и план повторения на каникулы.']}
+];
+const TEST=L.length;
+const H={
+1:{t:'Таблица Менделеева: протоны, нейтроны, электроны',q:[
+{q:'Что показывает порядковый номер элемента?',o:['число нейтронов','число протонов и электронов','атомную массу','номер строки таблицы'],k:'seq',a:'2',x:'Порядковый номер = протоны = электроны.'},
+{q:'Какой заряд у нейтрона?',o:['+1','−1','заряда нет'],k:'seq',a:'3',x:'Нейтрон не заряжен — отсюда и название.'},
+{q:'Где в атоме находятся электроны?',o:['в ядре','вокруг ядра','между протонами и нейтронами'],k:'seq',a:'2',x:'В ядре — протоны и нейтроны, электроны движутся вокруг ядра.'},
+
+{q:'Какой порядковый номер у натрия (Na) в таблице Менделеева?',k:'num',a:'11',x:'Номер стоит в клетке элемента рядом с символом: у натрия 11.'},
+{q:'Сколько протонов в ядре атома кислорода (O)?',k:'num',a:'8',x:'Число протонов равно порядковому номеру: у кислорода 8.'},
+{q:'Сколько электронов в атоме алюминия (Al)?',k:'num',a:'13',x:'В атоме электронов столько же, сколько протонов, — порядковый номер 13.'},
+{q:'Сколько нейтронов в атоме натрия, если его атомная масса 23?',k:'num',a:'12',x:'Нейтроны = масса − номер = 23 − 11 = 12.'},
+{q:'В каком периоде находится хлор (Cl)? Запишите номер периода.',k:'num',a:'3',x:'Хлор стоит в третьей строке таблицы — третий период, у атома три электронных слоя.'},
+{q:'В какой группе находится кальций (Ca)? Запишите номер группы цифрой.',k:'num',a:'2',x:'Кальций во II группе: на внешнем слое у него 2 электрона.'},
+{q:'Выберите два элемента, которые находятся в одном периоде с магнием (Mg).',o:['Na','K','Al','Ca','Be'],k:'set',a:'13',x:'Магний в третьем периоде, там же Na и Al. K и Ca — в четвёртом, Be — во втором.'},
+{q:'Чему равна атомная масса кислорода? Округлите до целых.',k:'num',a:'16',x:'В таблице у кислорода 16,00 → 16.'}]},
+2:{t:'Спаренные и неспаренные электроны',q:[
+{q:'Сколько электронов может быть в одной клеточке (орбитали)?',k:'num',a:'2',x:'Не больше двух: ↑↓.'},
+{q:'Сколько клеточек (орбиталей) на p-подуровне?',k:'num',a:'3',x:'s — одна клеточка, p — три.'},
+{q:'Как электроны заполняют p-подуровень?',o:['сразу парами','сначала по одному в каждую клеточку, потом парами','как угодно'],k:'seq',a:'2',x:'Как пассажиры в автобусе: сначала по одному.'},
+
+{q:'Сколько электронов на внешнем слое у атома натрия (Na)?',k:'num',a:'1',x:'Натрий в I группе: 2, 8, 1 — на внешнем слое один электрон.'},
+{q:'Сколько неспаренных электронов у атома кислорода в основном состоянии?',k:'num',a:'2',x:'O: 1s²2s²2p⁴. На трёх p-орбиталях 4 электрона: одна пара и два одиночных.'},
+{q:'Сколько неспаренных электронов у атома азота в основном состоянии?',k:'num',a:'3',x:'N: 1s²2s²2p³. Три p-электрона занимают три орбитали по одному (правило Хунда).'},
+{q:'Сколько неспаренных электронов у атома неона?',k:'num',a:'0',x:'Ne: 1s²2s²2p⁶ — все орбитали заполнены парами.'},
+{q:'Выберите два элемента, у атомов которых в основном состоянии один неспаренный электрон.',o:['H','He','Li','Be','C'],k:'set',a:'13',x:'H 1s¹ и Li 2s¹. У He и Be все электроны в парах, у C два неспаренных.'},
+{q:'Выберите два элемента, у атомов которых в основном состоянии нет неспаренных электронов.',o:['Na','Mg','O','Ne','F'],k:'set',a:'24',x:'Mg …3s² и Ne …2p⁶ — всё в парах. У Na и F по одному неспаренному, у O два.'},
+{q:'Сколько s-электронов у атома углерода?',k:'num',a:'4',x:'C: 1s²2s²2p² — на s-подуровнях 2 + 2 = 4 электрона.'},
+{q:'Выберите два элемента, у атомов которых на внешнем слое столько же электронов, сколько у кислорода.',o:['S','N','Se','Cl','F'],k:'set',a:'13',x:'Кислород в VI группе — 6 внешних электронов. В той же группе S и Se.'}]},
+3:{t:'Электронные формулы атомов 1–20',q:[
+{q:'Сколько электронов помещается на первом слое?',k:'num',a:'2',x:'Первый слой — только 1s, до 2 электронов.'},
+{q:'Чему равна сумма всех маленьких цифр в электронной формуле атома?',o:['номеру группы','номеру периода','порядковому номеру','атомной массе'],k:'seq',a:'3',x:'Это все электроны атома, а их столько, каков порядковый номер.'},
+
+{q:'Сколько электронных слоёв у атома калия (K)?',k:'num',a:'4',x:'Калий в 4-м периоде — у него 4 слоя: 2, 8, 8, 1.'},
+{q:'Сколько электронов на втором слое у атома натрия (Na)?',k:'num',a:'8',x:'Na: 2, 8, 1. На втором слое 8 электронов.'},
+{q:'Какому элементу принадлежит электронная формула 1s²2s²2p⁶3s²3p¹?',o:['Mg','Al','Si','Na'],k:'seq',a:'2',x:'Сложим электроны: 2 + 2 + 6 + 2 + 1 = 13 — это алюминий.'},
+{q:'Сколько p-электронов у атома фосфора (P)?',k:'num',a:'9',x:'P: 1s²2s²2p⁶3s²3p³. p-электроны: 6 + 3 = 9.'},
+{q:'Выберите два элемента, у атомов которых внешние электроны находятся на 3p-подуровне.',o:['Na','Si','Mg','Cl','K'],k:'set',a:'24',x:'Si …3s²3p², Cl …3s²3p⁵. У Na и Mg внешние электроны на 3s, у K — на 4s.'},
+{q:'Сколько неспаренных электронов у атома серы (S) в основном состоянии?',k:'num',a:'2',x:'S: …3p⁴ — на трёх p-орбиталях одна пара и два одиночных электрона.'},
+{q:'Выберите два элемента, у атомов которых одинаковое число электронов на внешнем слое.',o:['Li','C','Na','O','Ne'],k:'set',a:'13',x:'Li и Na — оба в I группе, по одному внешнему электрону.'},
+{q:'Сколько всего s-электронов у атома кальция (Ca)?',k:'num',a:'8',x:'Ca: 1s²2s²2p⁶3s²3p⁶4s². s-электроны: 2 + 2 + 2 + 2 = 8.'}]},
+4:{t:'Ионы и возбуждённое состояние',q:[
+{q:'Атом натрия отдал один электрон. Что получилось?',o:['ион Na⁺','ион Na⁻','атом неона','другой элемент'],k:'seq',a:'1',x:'Электрон заряжен отрицательно; отдал минус — стал плюс: Na⁺.'},
+{q:'Меняется ли число протонов, когда атом превращается в ион?',o:['да, увеличивается','да, уменьшается','нет, не меняется'],k:'seq',a:'3',x:'Меняется только число электронов, ядро остаётся прежним.'},
+
+{q:'Сколько электронов в ионе натрия Na⁺?',k:'num',a:'10',x:'У атома Na 11 электронов, ион Na⁺ отдал один: 11 − 1 = 10.'},
+{q:'Сколько электронов в хлорид-ионе Cl⁻?',k:'num',a:'18',x:'У атома Cl 17 электронов, Cl⁻ принял один: 17 + 1 = 18.'},
+{q:'Выберите две частицы, у которых столько же электронов, сколько у атома неона.',o:['Na⁺','K⁺','F⁻','Cl⁻','Ar'],k:'set',a:'13',x:'У Ne 10 электронов. Na⁺: 11 − 1 = 10; F⁻: 9 + 1 = 10.'},
+{q:'Выберите две частицы с электронной формулой 1s²2s²2p⁶3s²3p⁶.',o:['K⁺','Na⁺','S²⁻','O²⁻','Ne'],k:'set',a:'13',x:'В формуле 18 электронов: K⁺ (19 − 1) и S²⁻ (16 + 2).'},
+{q:'Сколько неспаренных электронов у атома углерода в основном состоянии?',k:'num',a:'2',x:'C: 1s²2s²2p² — два одиночных p-электрона.'},
+{q:'Сколько неспаренных электронов у атома углерода в возбуждённом состоянии?',k:'num',a:'4',x:'C*: 1s²2s¹2p³ — один s-электрон перешёл на p, все четыре внешних электрона одиночные.'},
+{q:'У иона Mg²⁺ столько же электронов, сколько у атома:',o:['Na','Ne','Ar','Mg'],k:'seq',a:'2',x:'Mg²⁺: 12 − 2 = 10 электронов, как у неона.'},
+{q:'Выберите два элемента, атомы которых в основном состоянии имеют столько же неспаренных электронов, сколько атом водорода.',o:['Li','Be','N','F','Mg'],k:'set',a:'14',x:'У H один неспаренный. Li 2s¹ и F 2p⁵ — тоже по одному. У Be и Mg нет, у N три.'}]},
+5:{t:'Периодический закон',q:[
+{q:'Выберите три элемента одного периода и расположите их в порядке уменьшения атомного радиуса.',o:['Na','Al','K','Cl','Ca'],k:'seq',a:'124',x:'Третий период: Na, Al, Cl. В периоде радиус уменьшается слева направо.'},
+{q:'Выберите три элемента одной группы и расположите их в порядке усиления металлических свойств.',o:['N','P','As','O','S'],k:'seq',a:'123',x:'VA-группа: N → P → As. Вниз по группе металлические свойства растут.'},
+{q:'Какой из этих металлов самый активный?',o:['Li','Na','K','Mg'],k:'seq',a:'3',x:'Активность растёт вниз по группе и влево по периоду: калий ниже всех в I группе.'},
+{q:'В каком ряду радиус атомов увеличивается?',o:['Na → Mg → Al','F → Cl → Br','K → Na → Li','Si → P → S'],k:'seq',a:'2',x:'F, Cl, Br — сверху вниз по группе, число слоёв растёт.'},
+{q:'Выберите два элемента, металлические свойства которых сильнее, чем у магния.',o:['Na','Al','K','Si','Be'],k:'set',a:'13',x:'Na левее Mg в периоде, K левее и ниже. Al и Si правее, Be выше.'},
+{q:'Расположите элементы в порядке ослабления неметаллических свойств.',o:['S','Cl','P','Si'],k:'seq',a:'2134',x:'В третьем периоде справа налево: Cl > S > P > Si.'}]},
+6:{t:'Электроотрицательность и степень окисления',q:[
+{q:'Какой элемент самый электроотрицательный?',o:['O','Cl','F','N'],k:'seq',a:'3',x:'Фтор — самый электроотрицательный элемент.'},
+{q:'Расположите элементы в порядке возрастания электроотрицательности.',o:['F','C','Li','O'],k:'seq',a:'3241',x:'Все из второго периода: слева направо Li < C < O < F.'},
+{q:'Чему равна степень окисления атомов в простом веществе (O₂, Fe, Cl₂)?',k:'num',a:'0',x:'В простом веществе атомы одинаковые, никто не оттягивает электроны: 0.'},
+{q:'Какая степень окисления у кислорода в большинстве соединений? Запишите со знаком.',k:'num',a:'-2',x:'Кислород обычно −2 (исключения — пероксиды и OF₂).'},
+{q:'Какая степень окисления у водорода в HCl? Запишите число.',k:'num',a:'1',x:'Хлор электроотрицательнее: Cl −1, H +1.'},
+{q:'Какая степень окисления у серы в H₂SO₄? Запишите число.',k:'num',a:'6',x:'2·(+1) + x + 4·(−2) = 0 → x = +6.'},
+{q:'Какая степень окисления у азота в NH₃? Запишите со знаком.',k:'num',a:'-3',x:'x + 3·(+1) = 0 → x = −3.'},
+{q:'Выберите два элемента, которые во всех соединениях имеют одну и ту же степень окисления.',o:['F','Cl','O','N','Na'],k:'set',a:'15',x:'F всегда −1, Na всегда +1. У кислорода бывает −2, −1 и +2.'}]},
+7:{t:'Степень окисления в сложных веществах',q:[
+{q:'Определите степень окисления хрома в K₂Cr₂O₇ (запишите число).',k:'num',a:'6',x:'2·(+1) + 2x + 7·(−2) = 0 → 2x = 12 → x = +6.'},
+{q:'Определите степень окисления марганца в KMnO₄.',k:'num',a:'7',x:'+1 + x + 4·(−2) = 0 → x = +7.'},
+{q:'Определите степень окисления азота в HNO₃.',k:'num',a:'5',x:'+1 + x + 3·(−2) = 0 → x = +5.'},
+{q:'Расположите вещества в порядке возрастания степени окисления серы.',o:['SO₃','H₂S','S','Na₂SO₃'],k:'seq',a:'2341',x:'H₂S (−2) < S (0) < Na₂SO₃ (+4) < SO₃ (+6).'},
+{q:'Выберите два вещества, в которых сера имеет степень окисления +4.',o:['SO₂','H₂S','Na₂SO₃','SO₃','S'],k:'set',a:'13',x:'SO₂: x + 2·(−2) = 0 → +4. Na₂SO₃: 2 + x − 6 = 0 → +4.'},
+{q:'Выберите два элемента, которые могут иметь в соединениях степень окисления +4.',o:['F','S','Na','N','O'],k:'set',a:'24',x:'S⁺⁴ в SO₂, N⁺⁴ в NO₂. У F и Na степень окисления постоянная.'},
+{q:'Определите степень окисления азота в NH₄Cl (запишите со знаком).',k:'num',a:'-3',x:'В ионе NH₄⁺: x + 4·(+1) = +1 → x = −3.'},
+{q:'Какая высшая степень окисления у фосфора? Запишите число.',k:'num',a:'5',x:'Фосфор в V группе: высшая степень окисления +5 (P₂O₅, H₃PO₄).'}]},
+8:{t:'Химическая связь',q:[
+{q:'Выберите два вещества с ковалентной неполярной связью.',o:['O₂','HCl','NaCl','N₂','H₂O'],k:'set',a:'14',x:'Связь между одинаковыми атомами неметалла: O₂ и N₂.'},
+{q:'Выберите два вещества с ионной связью.',o:['KF','CO₂','CaO','NH₃','CH₄'],k:'set',a:'13',x:'Металл и неметалл: KF и CaO.'},
+{q:'Какая связь в молекуле HCl?',o:['ионная','ковалентная неполярная','ковалентная полярная','металлическая'],k:'seq',a:'3',x:'H и Cl — разные неметаллы: ковалентная полярная.'},
+{q:'Какая связь в меди?',o:['ионная','ковалентная неполярная','ковалентная полярная','металлическая'],k:'seq',a:'4',x:'Медь — металл: металлическая связь.'},
+{q:'Выберите два вещества, между молекулами которых образуются водородные связи.',o:['HF','CH₄','H₂','C₂H₅OH','HCl'],k:'set',a:'14',x:'H связан с F или O: HF и этанол (группа –OH).'},
+{q:'Выберите два вещества, в которых есть и ионная, и ковалентная полярная связь.',o:['NaOH','Na₂O','K₂SO₄','Cl₂','HBr'],k:'set',a:'13',x:'Между Na⁺ и OH⁻ — ионная, внутри OH⁻ — ковалентная полярная. Так же в K₂SO₄.'},
+{q:'Сколько π-связей в молекуле азота N≡N?',k:'num',a:'2',x:'Тройная связь: одна σ и две π.'}]},
+9:{t:'Кристаллические решётки',q:[
+{q:'Какая кристаллическая решётка у поваренной соли NaCl?',o:['атомная','молекулярная','ионная','металлическая'],k:'seq',a:'3',x:'Na⁺ и Cl⁻ — ионы: ионная решётка.'},
+{q:'Вещества с какой решёткой обычно легкоплавкие и летучие?',o:['атомная','молекулярная','ионная','металлическая'],k:'seq',a:'2',x:'Молекулы слабо притягиваются друг к другу — поэтому низкие температуры плавления.'},
+{q:'Выберите два вещества с атомной кристаллической решёткой.',o:['алмаз','лёд','оксид кремния(IV)','иод','хлорид натрия'],k:'set',a:'13',x:'Алмаз и SiO₂ (кварц, песок).'},
+{q:'Выберите два вещества молекулярного строения.',o:['KCl','CO₂','Fe','I₂','SiC'],k:'set',a:'24',x:'CO₂ и I₂ состоят из молекул.'},
+{q:'Выберите два вещества с металлической решёткой.',o:['медь','графит','сера','хлорид натрия','натрий'],k:'set',a:'15',x:'Металлы: медь и натрий.'},
+{q:'Выберите два вещества с ионной решёткой.',o:['KCl','CO₂','CaO','H₂O','алмаз'],k:'set',a:'13',x:'KCl и CaO — металл с неметаллом.'}]},
+10:{t:'Моль и молярная масса',q:[
+{q:'Вычислите молярную массу воды H₂O (г/моль).',k:'num',a:'18',x:'2·1 + 16 = 18.'},
+{q:'Вычислите молярную массу CO₂ (г/моль).',k:'num',a:'44',x:'12 + 2·16 = 44.'},
+{q:'Вычислите молярную массу NaCl (г/моль), Ar(Cl) = 35,5.',k:'num',a:'58,5',x:'23 + 35,5 = 58,5.'},
+{q:'Сколько моль в 8,8 г углекислого газа CO₂?',k:'num',a:'0,2',x:'n = 8,8 / 44 = 0,2 моль.'},
+{q:'Вычислите массу (г) 0,5 моль NaOH.',k:'num',a:'20',x:'M(NaOH) = 23 + 16 + 1 = 40; m = 0,5 · 40 = 20 г.'},
+{q:'Вычислите объём (л, н.у.) 0,25 моль кислорода.',k:'num',a:'5,6',x:'V = 0,25 · 22,4 = 5,6 л.'},
+{q:'Сколько моль в 11,2 л водорода (н.у.)?',k:'num',a:'0,5',x:'n = 11,2 / 22,4 = 0,5 моль.'},
+{q:'Вычислите массу (г) 3,01·10²³ молекул воды.',k:'num',a:'9',x:'n = 3,01·10²³ / 6,02·10²³ = 0,5 моль; m = 0,5 · 18 = 9 г.'}]},
+11:{t:'Оксиды и кислоты: классы и названия',q:[
+{q:'Выберите два оксида.',o:['CaO','NaOH','SO₂','HCl','KNO₃'],k:'set',a:'13',x:'Оксид — два элемента, один из них кислород: CaO и SO₂.'},
+{q:'Выберите две кислоты.',o:['H₂SO₄','NaCl','KOH','HNO₃','CuO'],k:'set',a:'14',x:'Кислоты начинаются с водорода: H₂SO₄ и HNO₃.'},
+{q:'Установите соответствие между формулой кислоты и её названием.',m:['HCl','H₂SO₄','HNO₃'],o:['серная','соляная','азотная','угольная'],k:'seq',w:2,a:'213',x:'HCl — соляная, H₂SO₄ — серная, HNO₃ — азотная.'},
+{q:'Как называется оксид SO₃?',o:['оксид серы(IV)','оксид серы(VI)','сернистый газ','сероводород'],k:'seq',a:'2',x:'У серы в SO₃ степень окисления +6. Сернистый газ — это SO₂.'},
+{q:'Выберите два несолеобразующих оксида.',o:['CO₂','CO','N₂O₅','NO','SO₂'],k:'set',a:'24',x:'Несолеобразующие: CO, NO, N₂O.'},
+{q:'Выберите два амфотерных оксида.',o:['ZnO','MgO','CaO','SiO₂','Al₂O₃'],k:'set',a:'15',x:'ZnO и Al₂O₃.'},
+{q:'Выберите две слабые кислоты.',o:['HF','HCl','HNO₃','H₂SO₄','H₂S'],k:'set',a:'15',x:'HF и H₂S — слабые. HCl, HNO₃, H₂SO₄ — сильные.'}]},
+12:{t:'Основания и соли: классы и названия',q:[
+{q:'Выберите два основания.',o:['NaOH','HCl','Cu(OH)₂','CO₂','NaCl'],k:'set',a:'13',x:'Основание — металл и группы OH: NaOH и Cu(OH)₂.'},
+{q:'Выберите две щёлочи.',o:['NaOH','Cu(OH)₂','Ba(OH)₂','Fe(OH)₃','Al(OH)₃'],k:'set',a:'13',x:'Щёлочи — растворимые основания: NaOH и Ba(OH)₂.'},
+{q:'Как называется соль Na₂SO₄?',o:['сульфит натрия','сульфид натрия','сульфат натрия','гидросульфат натрия'],k:'seq',a:'3',x:'SO₄ — сульфат, SO₃ — сульфит, S — сульфид.'},
+{q:'Как называется соль KNO₃?',o:['нитрит калия','нитрат калия','нитрид калия','карбонат калия'],k:'seq',a:'2',x:'NO₃ — нитрат, NO₂ — нитрит.'},
+{q:'Установите соответствие между формулой соли и её типом.',m:['NaHCO₃','(CuOH)₂CO₃','K₂[Zn(OH)₄]'],o:['средняя соль','кислая соль','основная соль','комплексная соль'],k:'seq',w:2,a:'234',x:'NaHCO₃ — кислая (есть H), (CuOH)₂CO₃ — основная (есть OH), K₂[Zn(OH)₄] — комплексная.'},
+{q:'Установите соответствие между тривиальным названием и формулой.',m:['гашёная известь','питьевая сода','поваренная соль'],o:['CaO','Ca(OH)₂','NaHCO₃','Na₂CO₃','NaCl'],k:'seq',w:2,a:'235',x:'CaO — негашёная известь, Na₂CO₃ — кальцинированная сода.'},
+{q:'Какая формула у медного купороса?',o:['CuSO₄','CuSO₄·5H₂O','FeSO₄·7H₂O','CuCl₂'],k:'seq',a:'2',x:'Медный купорос — CuSO₄·5H₂O.'}]},
+13:{t:'Повторение: задания 1–5',q:[
+{q:'Выберите два элемента, у атомов которых на внешнем слое три электрона.',o:['B','N','Al','P','C'],k:'set',a:'13',x:'B и Al — в III группе. У N и P по 5 внешних электронов, у C — 4.'},
+{q:'Сколько неспаренных электронов у атома фосфора в основном состоянии?',k:'num',a:'3',x:'P: …3s²3p³ — три p-электрона на трёх орбиталях по одному.'},
+{q:'Расположите элементы в порядке уменьшения атомного радиуса.',o:['Mg','Ba','Ca','Be'],k:'seq',a:'2314',x:'Все во II группе: снизу вверх радиус уменьшается — Ba > Ca > Mg > Be.'},
+{q:'Определите степень окисления углерода в CO₂.',k:'num',a:'4',x:'x + 2·(−2) = 0 → x = +4.'},
+{q:'Определите степень окисления хлора в KClO₃.',k:'num',a:'5',x:'+1 + x + 3·(−2) = 0 → x = +5.'},
+{q:'Выберите два вещества с ковалентной полярной связью.',o:['H₂O','Cl₂','NaF','NH₃','Fe'],k:'set',a:'14',x:'H₂O и NH₃ — разные неметаллы. Cl₂ — неполярная, NaF — ионная, Fe — металлическая.'},
+{q:'Выберите два кислотных оксида.',o:['SO₃','Na₂O','CO₂','ZnO','CO'],k:'set',a:'13',x:'SO₃ и CO₂. Na₂O — основный, ZnO — амфотерный, CO — несолеобразующий.'},
+{q:'Вычислите молярную массу Ca(OH)₂ (г/моль).',k:'num',a:'74',x:'40 + 2·(16 + 1) = 74.'}]},
+14:{t:'Контрольная по блоку',q:[
+{q:'Ряд: Mg, Al, Si, Ca, N. Выберите два элемента, атомы которых в основном состоянии имеют одинаковое число неспаренных электронов.',o:['Mg','Al','Si','Ca','N'],k:'set',a:'14',x:'Mg 3s² и Ca 4s² — неспаренных нет. Al — 1, Si — 2, N — 3.'},
+{q:'Из того же ряда выберите три элемента одного периода и расположите их в порядке увеличения атомного радиуса.',o:['Mg','Al','Si','Ca','N'],k:'seq',a:'321',x:'Третий период: Mg, Al, Si. Радиус растёт справа налево: Si < Al < Mg.'},
+{q:'Из того же ряда выберите два элемента, которые могут проявлять отрицательную степень окисления.',o:['Mg','Al','Si','Ca','N'],k:'set',a:'35',x:'Si⁻⁴ в SiH₄, N⁻³ в NH₃. Металлы отрицательных степеней окисления не проявляют.'},
+{q:'Выберите два вещества с ковалентной полярной связью и молекулярной решёткой.',o:['H₂O','SiO₂','NaCl','HCl','O₂'],k:'set',a:'14',x:'H₂O и HCl. У SiO₂ решётка атомная, NaCl — ионное, в O₂ связь неполярная.'},
+{q:'Установите соответствие между классом вещества и формулой.',m:['кислотный оксид','амфотерный гидроксид','кислая соль'],o:['Mn₂O₇','MnO','Zn(OH)₂','KH₂PO₄','K₃PO₄'],k:'seq',w:2,a:'134',x:'Mn₂O₇ — кислотный оксид, Zn(OH)₂ — амфотерный, KH₂PO₄ — кислая соль.'},
+{q:'Сколько электронов в сульфид-ионе S²⁻?',k:'num',a:'18',x:'16 + 2 = 18.'},
+{q:'Вычислите молярную массу серной кислоты H₂SO₄ (г/моль).',k:'num',a:'98',x:'2·1 + 32 + 4·16 = 98.'},
+{q:'Вычислите объём (л, н.у.) 7,1 г хлора Cl₂. Запишите число с точностью до сотых.',k:'num',a:'2,24',x:'n = 7,1 / 71 = 0,1 моль; V = 0,1 · 22,4 = 2,24 л.'}]}
+};
+const F={
+atom(){
+  const nuc=[[0,0,1],[-12,-8,0],[12,-8,1],[-12,10,0],[12,10,0],[0,-20,0],[0,20,1]];
+  const e=[[55,0],[55,180],[100,-40]].map(([r,a])=>{const t=a*Math.PI/180;return [130+r*Math.cos(t),130+r*Math.sin(t)]});
+  return '<svg viewBox="0 0 420 260" role="img" aria-label="Модель атома лития"><circle cx="130" cy="130" r="55" class="orb"/><circle cx="130" cy="130" r="100" class="orb"/>'+
+  nuc.map(([x,y,p])=>'<circle cx="'+(130+x)+'" cy="'+(130+y)+'" r="11" class="'+(p?'pp':'nn')+'"/>'+(p?'<text x="'+(130+x)+'" y="'+(135+y)+'" class="sym-w">+</text>':'')).join('')+
+  e.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="9" class="ee"/><text x="'+x+'" y="'+(y+5)+'" class="sym-w">−</text>').join('')+
+  '<circle cx="262" cy="70" r="10" class="pp"/><text x="280" y="75">протон, заряд +1</text><circle cx="262" cy="110" r="10" class="nn"/><text x="280" y="115">нейтрон, без заряда</text><circle cx="262" cy="150" r="10" class="ee"/><text x="280" y="155">электрон, заряд −1</text><text x="252" y="200" class="b">Литий: 3 протона,</text><text x="252" y="222" class="b">4 нейтрона, 3 электрона</text></svg>'},
+cell(){
+  const lab=[[48,'порядковый номер',44],[112,'символ',112],[150,'атомная масса',150],[180,'название',178]];
+  return '<svg viewBox="0 0 400 210" role="img" aria-label="Клетка натрия в таблице Менделеева"><rect x="20" y="20" width="150" height="172" rx="8" class="cellbg"/><text x="34" y="52" class="big1">11</text><text x="95" y="122" class="big2" text-anchor="middle">Na</text><text x="95" y="155" text-anchor="middle">22,99</text><text x="95" y="180" text-anchor="middle">Натрий</text>'+
+  lab.map(([y,t,y0])=>'<line x1="'+(y0===44?64:150)+'" y1="'+(y0-5)+'" x2="205" y2="'+(y-5)+'" class="ln"/><text x="212" y="'+y+'">'+t+'</text>').join('')+'</svg>'},
+table(){
+  const R=[['H','','','','','','','He'],['Li','Be','B','C','N','O','F','Ne'],['Na','Mg','Al','Si','P','S','Cl','Ar'],['K','Ca','Ga','Ge','As','Se','Br','Kr']];
+  const G=['I','II','III','IV','V','VI','VII','VIII'];let s='<svg viewBox="0 0 400 200" role="img" aria-label="Периоды и группы">';
+  G.forEach((g,i)=>s+='<text x="'+(68+i*38)+'" y="30" text-anchor="middle" class="mut">'+g+'</text>');
+  R.forEach((r,j)=>{s+='<text x="36" y="'+(58+j*32)+'" text-anchor="middle" class="mut">'+(j+1)+'</text>';r.forEach((el,i)=>{const hi=j===2&&i===0?'cellbg':(j===2?'hr':(i===0?'hc':'cl'));s+='<rect x="'+(50+i*38)+'" y="'+(38+j*32)+'" width="36" height="30" rx="4" class="'+hi+'"/>'+(el?'<text x="'+(68+i*38)+'" y="'+(58+j*32)+'" text-anchor="middle">'+el+'</text>':'')})});
+  return s+'<text x="200" y="188" text-anchor="middle" class="mut">строки — периоды (1–4), столбцы — группы (I–VIII)</text></svg>'},
+orb(rows){
+  const box=(x,y,n)=>'<rect x="'+x+'" y="'+y+'" width="28" height="28" class="ob"/><text x="'+(x+14)+'" y="'+(y+20)+'" text-anchor="middle" class="ar">'+(n===2?'↑↓':n===1?'↑':'')+'</text>';
+  let s='<svg viewBox="0 0 400 '+(34+rows.length*44)+'" role="img" aria-label="Электроны по орбиталям"><text x="84" y="20" text-anchor="middle" class="mut">1s</text><text x="132" y="20" text-anchor="middle" class="mut">2s</text><text x="208" y="20" text-anchor="middle" class="mut">2p</text>';
+  rows.forEach((r,i)=>{const y=30+i*44;s+='<text x="10" y="'+(y+20)+'" class="b">'+r.n+'</text>'+box(70,y,r.c[0])+box(118,y,r.c[1])+r.c.slice(2).map((n,k)=>box(166+k*28,y,n)).join('');const u=r.c.filter(n=>n===1).length;s+='<text x="270" y="'+(y+20)+'"'+(u?' class="b"':'')+'>неспаренных: '+u+'</text>'});
+  return s+'</svg>'},
+shells(rows){
+  let s='<svg viewBox="0 0 420 '+(rows.length*72+10)+'" role="img" aria-label="Электронные слои">';
+  rows.forEach((r,i)=>{const y=36+i*72;s+='<text x="10" y="'+(y+6)+'" class="b">'+r.t+'</text><circle cx="78" cy="'+y+'" r="20" class="pp"/><text x="78" y="'+(y+5)+'" class="sym-w sm">+'+r.z+'</text>';
+    r.e.forEach((c,k)=>{const x=108+k*40;s+='<path d="M'+x+' '+(y-22)+' Q'+(x+16)+' '+y+' '+x+' '+(y+22)+'" class="arc"/><text x="'+(x+6)+'" y="'+(y+40)+'" text-anchor="middle">'+c+'</text>'});
+    s+='<text x="'+(118+r.e.length*40)+'" y="'+(y+6)+'">'+r.note+'</text>'});
+  return s+'</svg>'},
+order(){
+  const L=[['1s',2],['2s',2],['2p',6],['3s',2],['3p',6],['4s',2]];
+  return '<svg viewBox="0 0 400 84" role="img" aria-label="Порядок заполнения подуровней">'+L.map(([t,c],i)=>{const x=6+i*66;return '<rect x="'+x+'" y="8" width="52" height="38" rx="6" class="'+(t.endsWith('p')?'hr':'hc')+'"/><text x="'+(x+26)+'" y="33" text-anchor="middle" class="b">'+t+'</text><text x="'+(x+26)+'" y="70" text-anchor="middle" class="mut">до '+c+'</text>'+(i<5?'<text x="'+(x+59)+'" y="32" text-anchor="middle" class="mut">→</text>':'')}).join('')+'</svg>'}
+};
+const TH={
+1:[
+{h:'Из чего состоит атом',f:()=>F.atom(),c:'Модель атома лития: в ядре протоны и нейтроны, вокруг — электроны.',p:['Атом — самая маленькая частица химического элемента. В центре атома — ядро, вокруг него движутся электроны.','Ядро состоит из протонов и нейтронов. Протон заряжен положительно (+1), у нейтрона заряда нет. Электрон заряжен отрицательно (−1).','В атоме протонов и электронов поровну, поэтому атом в целом не заряжен.']},
+{h:'Как читать клетку таблицы',f:()=>F.cell(),c:'Клетка натрия в таблице Менделеева.',p:['Порядковый номер — целое число в клетке. Он равен числу протонов в ядре и числу электронов в атоме.','Атомная масса — дробное число. В задачах её округляют до целых: у натрия 22,99 ≈ 23. Исключение — хлор: берём 35,5.']},
+{h:'Как найти нейтроны',p:['Масса атома складывается из протонов и нейтронов, электроны почти ничего не весят. Поэтому нейтроны = атомная масса − порядковый номер.'],ex:'Натрий: масса 23, номер 11. Протонов 11, электронов 11, нейтронов 23 − 11 = 12.'},
+{h:'Период и группа',f:()=>F.table(),c:'Упрощённая таблица: только главные подгруппы. Натрий — 3-й период, I группа.',p:['Период — горизонтальная строка. Номер периода = число электронных слоёв у атома.','Группа — вертикальный столбец. У элементов главных подгрупп номер группы = число электронов на внешнем слое.'],ex:'Натрий: 3-й период — 3 слоя; I группа — на внешнем слое 1 электрон.'},
+{r:['номер = протоны = электроны','нейтроны = масса − номер','период = число слоёв','группа = электроны на внешнем слое']}],
+2:[
+{h:'Электроны живут в клеточках',p:['Электроны в атоме располагаются на орбиталях. Орбиталь удобно рисовать клеточкой.','В одной клеточке может быть не больше двух электронов. Их рисуют стрелками ↑ и ↓.','Два электрона в одной клеточке — пара, они спаренные. Один электрон в клеточке — неспаренный.']},
+{h:'Подуровни s и p',p:['s-подуровень — одна клеточка, до 2 электронов. p-подуровень — три клеточки, до 6 электронов.','Клеточки заполняются по порядку: 1s → 2s → 2p → 3s → 3p → 4s.']},
+{h:'Сначала по одному',f:()=>F.orb([{n:'H',c:[1,0,0,0,0]},{n:'C',c:[2,2,1,1,0]},{n:'N',c:[2,2,1,1,1]},{n:'O',c:[2,2,2,1,1]},{n:'Ne',c:[2,2,2,2,2]}]),c:'Как электроны заполняют клеточки у H, C, N, O и Ne.',p:['Как в автобусе: пассажиры сначала садятся по одному на свободные двойные места и только потом подсаживаются к соседям.','Так и на p-подуровне: электроны сначала занимают все три клеточки по одному, и только потом образуют пары. Поэтому у азота 3 неспаренных электрона, а у кислорода — 2.']},
+{h:'Как посчитать неспаренные электроны',p:['1) Найди число электронов — это порядковый номер.','2) Расставь их по клеточкам в порядке 1s, 2s, 2p, 3s, 3p.','3) Посчитай клеточки, в которых одна стрелка.'],ex:'Кислород, 8 электронов: 1s² 2s² 2p⁴. Четыре электрона на три p-клеточки: ↑↓ ↑ ↑ — неспаренных 2.'},
+{r:['в клеточке не больше 2 электронов','s — 1 клеточка, p — 3 клеточки','на p сначала по одному, потом парами']}],
+3:[
+{h:'Электронные слои',f:()=>F.shells([{t:'H',z:1,e:[1],note:'1 слой'},{t:'Li',z:3,e:[2,1],note:'2 слоя'},{t:'Na',z:11,e:[2,8,1],note:'3 слоя'},{t:'K',z:19,e:[2,8,8,1],note:'4 слоя'}]),c:'Схемы атомов I группы: число слоёв растёт, на внешнем слое всегда 1 электрон.',p:['Электроны расположены слоями. На первом слое помещается 2 электрона, на втором — 8; у элементов до кальция на третьем — тоже 8.','Число слоёв = номер периода. Электронов на внешнем слое = номер группы.']},
+{h:'Электронная формула',f:()=>F.order(),c:'Порядок заполнения подуровней и сколько в них помещается.',p:['Формула показывает, сколько электронов на каждом подуровне. Большая цифра впереди — номер слоя, буква — подуровень, маленькая цифра сверху — число электронов.','Заполняем по порядку, пока не кончатся электроны.'],ex:'Алюминий, 13 электронов: 1s² 2s² 2p⁶ 3s² 3p¹. Проверка: 2 + 2 + 6 + 2 + 1 = 13.'},
+{h:'Внешний слой',p:['Внешний слой — последний по номеру. Именно его электроны участвуют в реакциях.'],ex:'Хлор, 17 электронов: 1s² 2s² 2p⁶ 3s² 3p⁵. Внешний слой 3s² 3p⁵ — 7 электронов, и хлор стоит в VII группе.'},
+{h:'Калий и кальций',p:['После 3p заполняется 4s: K — 1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹, Ca — …3p⁶ 4s².']},
+{r:['1-й слой — до 2, 2-й — до 8','s — до 2, p — до 6','сумма маленьких цифр = порядковый номер']}],
+4:[
+{h:'Что такое ион',f:()=>F.shells([{t:'Na',z:11,e:[2,8,1],note:'атом: 11 e'},{t:'Na⁺',z:11,e:[2,8],note:'ион: 10 e'},{t:'Cl',z:17,e:[2,8,7],note:'атом: 17 e'},{t:'Cl⁻',z:17,e:[2,8,8],note:'ион: 18 e'}]),c:'Натрий отдаёт электрон, хлор принимает. Заряд ядра не меняется.',p:['Атом может отдать или принять электроны. Тогда электронов становится не столько, сколько протонов, и частица получает заряд — это ион.','Металлы отдают электроны и становятся положительными ионами: Na → Na⁺. Неметаллы принимают электроны и становятся отрицательными: Cl → Cl⁻.']},
+{h:'Как посчитать электроны в ионе',p:['Плюс — электронов меньше: Na⁺ = 11 − 1 = 10. Минус — электронов больше: Cl⁻ = 17 + 1 = 18.','Протоны при этом не меняются: у Na⁺ по-прежнему 11 протонов.'],ex:'S²⁻: 16 + 2 = 18 электронов, как у аргона. Mg²⁺: 12 − 2 = 10, как у неона.'},
+{h:'Возбуждённое состояние',f:()=>F.orb([{n:'C',c:[2,2,1,1,0]},{n:'C*',c:[2,1,1,1,1]}]),c:'Углерод в основном (C) и возбуждённом (C*) состоянии.',p:['Если атом получает энергию, пара электронов может «распариться»: один электрон переходит с s на свободную p-клеточку.','У углерода было 2 неспаренных электрона, стало 4. Поэтому в органических веществах углерод образует 4 связи.']},
+{r:['ион «+»: электронов = номер − заряд','ион «−»: электронов = номер + заряд','возбуждение: электрон переходит с s на свободную p']}]
+};
+const M=[
+{n:'Декабрь',c:'--m1',r:'2–30 декабря, 14 занятий',t:'Строение атома и вещества, названия классов',i:['Таблица Менделеева: протоны, нейтроны, электроны','Спаренные и неспаренные электроны, электронные формулы','Ионы и возбуждённое состояние','Периодический закон','Электроотрицательность и степень окисления','Химическая связь и кристаллические решётки','Моль и молярная масса','Оксиды, кислоты, основания, соли: классы и названия'],e:[1,2,3,4,5],x:'Контрольная по блоку — 30 декабря'},
+{n:'Январь',c:'--m2',r:'12–30 января, 9 занятий',t:'Свойства неорганических веществ',i:['Свойства оксидов','Свойства оснований и амфотерных гидроксидов','Свойства кислот','Свойства солей','Генетическая связь неорганических веществ','Массовая доля вещества в растворе'],e:[7,8,9,26],x:'Мини-пробник по заданиям 1–5, 7–9, 26 — 30 января'},
+{n:'Февраль',c:'--m3',r:'2–27 февраля, 11 занятий',t:'Химические реакции и растворы',i:['Классификация реакций','Скорость реакции','Тепловой эффект, термохимические уравнения','Химическое равновесие, принцип Ле Шателье','Расчёт равновесных концентраций','Электролитическая диссоциация, ионный обмен','Гидролиз солей, pH'],e:[6,17,18,21,22,23,27,30],x:'Пробник № 1 — 27 февраля'},
+{n:'Март',c:'--m4',r:'2–31 марта, 14 занятий',t:'ОВР, электролиз, металлы и неметаллы',i:['ОВР и метод электронного баланса','Электролиз растворов и расплавов','Металлы: Na, K, Ca, Mg, Al, Zn, Fe, Cu, Cr','Неметаллы: галогены, S, N, P, C, Si','Качественные реакции, распознавание веществ','Цепочки неорганических превращений','Расчёты: примеси, избыток, выход продукта'],e:[19,20,24,28,29,31],x:'Пробник № 2 — 31 марта'},
+{n:'Апрель',c:'--m5',r:'3–28 апреля, 12 занятий',t:'Органическая химия: строение, углеводороды, кислородсодержащие',i:['Теория строения, изомерия, номенклатура','Механизмы реакций','Алканы и циклоалканы','Алкены, алкадиены, алкины','Арены','Спирты и фенол','Альдегиды, кетоны, карбоновые кислоты, сложные эфиры'],e:[10,11,12,14,15],x:'Пробник № 3 — 28 апреля'},
+{n:'Май',c:'--m6',r:'4–22 мая, около 9 занятий с учётом праздников',t:'Азотсодержащие вещества, биомолекулы и задачи части 2',i:['Амины, аминокислоты, белки','Жиры и углеводы','Полимеры, химия в быту и промышленности','Цепочки органических превращений','Задача на установление формулы','Комбинированная расчётная задача'],e:[13,16,25,32,33,34],x:'Пробник № 4 — 22 мая'},
+{n:'Финиш',c:'--line',r:'25–29 мая, последняя неделя',t:'Повторение и варианты на время',i:['Полные варианты за 3 ч 30 мин','Разбор ошибок по пробникам','Точечное повторение слабых заданий'],e:[],x:'ЕГЭ по химии — вторник, 1 июня 2027'}
+];
+const T=[[1,'Строение атома, электронные конфигурации','Б',1],[2,'Закономерности Периодической системы','Б',1],[3,'Электроотрицательность, степень окисления, валентность','Б',1],[4,'Химическая связь, кристаллические решётки','Б',1],[5,'Классификация и номенклатура неорганических веществ','Б',1],[6,'Ионный обмен, качественные реакции (эксперимент)','П',2],[7,'Свойства неорганических веществ: вещество и реагенты','П',2],[8,'Свойства неорганических веществ: реагенты и продукты','П',2],[9,'Генетическая связь неорганических веществ','П',1],[10,'Классификация и номенклатура органических веществ','Б',1],[11,'Теория строения, гомологи, изомеры','Б',1],[12,'Свойства углеводородов и кислородсодержащих веществ','П',1],[13,'Жиры, углеводы, амины, аминокислоты, белки','Б',1],[14,'Углеводороды и галогенпроизводные, механизмы','П',2],[15,'Кислородсодержащие вещества, способы получения','П',2],[16,'Генетическая связь органических веществ','П',1],[17,'Классификация химических реакций','Б',1],[18,'Скорость реакции','Б',1],[19,'Окислительно-восстановительные реакции','Б',1],[20,'Электролиз','Б',1],[21,'Гидролиз солей, pH','Б',1],[22,'Химическое равновесие, принцип Ле Шателье','П',2],[23,'Расчёт равновесных концентраций','Б',2],[24,'Распознавание веществ, качественные реакции','П',2],[25,'Химия и жизнь, промышленность, полимеры','Б',1],[26,'Массовая доля и молярная концентрация','Б',1],[27,'Тепловой эффект по термохимическому уравнению','Б',1],[28,'Расчёты: примеси, избыток, выход продукта','Б',1],[29,'ОВР с электронным балансом','В',2],[30,'Реакции ионного обмена','В',2],[31,'Цепочка неорганических превращений','В',4],[32,'Цепочка органических превращений','В',5],[33,'Установление формулы органического вещества','В',3],[34,'Комбинированная расчётная задача','В',4]];
+const P=[['30 декабря','Контрольная по блоку 1 (8 заданий)'],['30 января','Мини-пробник: задания 1–5, 7–9, 26'],['27 февраля','Пробник № 1'],['31 марта','Пробник № 2'],['28 апреля','Пробник № 3'],['22 мая','Пробник № 4']];
+const WD=['вс','пн','вт','ср','чт','пт','сб'],MO=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fd=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+' '+MO[d.getMonth()]};
+const sd=s=>{const d=pd(s);return d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=ymd(new Date());
+const EXAM='2027-06-01';
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:(m>=2&&m<=4&&(h<10||h>=20)?b:c)};
+const KEY='chemEge.cabinet.v1';
+// Адрес веб-приложения Google Apps Script (таблица с результатами). Пусто — результаты только на устройстве.
+const SHEET='';
+let S={hw:{},draft:{},q:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!Array.isArray(S.q))S.q=[];
+let sending=false;
+function sendQ(){
+  if(!SHEET||sending||!S.q.length)return;sending=true;
+  const it=S.q[0];
+  fetch(SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(it)})
+    .then(()=>{S.q.shift();save();sending=false;const o=document.getElementById('snd');if(o&&!S.q.length)o.textContent='Результат отправлен преподавателю.';sendQ()})
+    .catch(()=>{sending=false;const o=document.getElementById('snd');if(o)o.textContent='Нет интернета — результат отправится сам, когда сайт откроется с интернетом.'});
+}
+addEventListener('online',sendQ);
+const nextL=()=>L.find(l=>l.d>=today&&!l.h);
+const due=n=>{const l=L[n];return l?l.d:null};
+const maxOf=id=>H[id].q.reduce((s,q)=>s+(q.w||1),0);
+const scoreTxt=id=>{const r=S.hw[id];return r&&r.first?r.first.s+' из '+r.first.m:''};
+let sel=null,shown={};
+const view=document.getElementById('view');
+
+function header(){
+  const nx=nextL(),el=document.getElementById('next');
+  const done=Object.keys(S.hw).filter(k=>S.hw[k].first).length;
+  const tot=Object.keys(S.hw).reduce((a,k)=>{const f=S.hw[k].first;if(f){a.s+=f.s;a.m+=f.m}return a},{s:0,m:0});
+  const pct=tot.m?Math.round(tot.s/tot.m*100)+' %':'—';
+  const dl=Math.round((pd(EXAM)-pd(today))/864e5);
+  const exTxt=dl>0?'<span>До ЕГЭ: <b>'+dl+' '+plural(dl,'день','дня','дней')+'</b></span>':(dl===0?'<span><b>ЕГЭ сегодня</b></span>':'');
+  if(!nx){el.innerHTML='<div class="lbl">Декабрьский блок завершён</div><div class="t">Следующий блок с 11 января: реакции и растворы</div><div class="row">'+exTxt+'<span>Домашек сдано: <b>'+done+' из '+L.length+'</b></span><span>Средний результат: <b>'+pct+'</b></span></div>';return}
+  const hwDue=L.filter(l=>l.d<nx.d&&l.n<TEST).pop();
+  el.innerHTML='<div class="lbl">'+(nx.d===today?'Занятие сегодня':'Ближайшее занятие')+'</div><div class="t">'+fd(nx.d)+' · '+nx.t+'</div><div class="row">'+(hwDue?'<span>К нему: ДЗ № '+hwDue.n+(scoreTxt(hwDue.n)?' — сдано, '+scoreTxt(hwDue.n):' — не сдано')+'</span>':'<span>Домашка выдаётся после занятия</span>')+exTxt+'<span>Домашек сдано: <b>'+done+' из '+L.length+'</b></span><span>Средний результат: <b>'+pct+'</b></span></div>';
+}
+
+function tile(l,nx){
+  if(!l)return '';
+  const ps=l.d<today||l.h;const st=ps?'past':'';const r=S.hw[l.n]&&S.hw[l.n].first;
+  const stat=r?'ДЗ: '+r.s+' из '+r.m:(ps?'ДЗ не сдано':(l.d===today?'сегодня':''));
+  return '<button class="tile '+l.k+' '+st+(nx&&nx.n===l.n?' next':'')+(sel===l.n?' sel':'')+'" data-n="'+l.n+'" aria-label="Занятие '+l.n+': '+l.t+', '+fd(l.d)+'"><span class="no">'+l.n+'</span><span class="dt">'+WD[pd(l.d).getDay()]+' '+sd(l.d)+'</span><span class="sym">'+l.s+'</span><span class="nm">'+l.t+'</span><span class="st">'+stat+'</span></button>';
+}
+
+function plan(){
+  const nx=nextL();if(sel===null)sel=(nx||L[L.length-1]).n;
+  const start=new Date(2026,10,30);let cells='';
+  for(let w=0;w<5;w++){const a=new Date(start);a.setDate(start.getDate()+w*7);const b=new Date(a);b.setDate(a.getDate()+6);
+    const ls=L.filter(x=>x.d>=ymd(a)&&x.d<=ymd(b));
+    cells+='<div class="hd">'+a.getDate()+' '+MO[a.getMonth()].slice(0,3)+' – '+b.getDate()+' '+MO[b.getMonth()].slice(0,3)+'</div>'+ls.map(l=>tile(l,nx)).join('');
+    for(let i=ls.length;i<3;i++)cells+='<div class="tile empty"><span class="nm" style="margin-top:28px">'+(w===4?'каникулы':'—')+'</span></div>'}
+  const l=L.find(x=>x.n===sel);const r=S.hw[l.n]&&S.hw[l.n].first;
+  const hwBtn=l.n===TEST?'<a class="btn" href="#hw-'+TEST+'">Открыть контрольную</a>':'<a class="btn" href="#hw-'+l.n+'">Домашка № '+l.n+'</a>';
+  view.innerHTML='<div class="grid2"><section><h2>Декабрь: план занятий</h2><div class="cal" id="cal">'+cells+'</div><div class="legend"><span><i style="background:var(--a)"></i>Строение атома и вещества</span><span><i style="background:var(--b)"></i>Расчёты и классы веществ</span><span><i style="background:var(--c)"></i>Контроль</span><span><i style="background:none;border:2px solid var(--acc)"></i>Ближайшее занятие</span></div></section>'+
+  '<section class="panel"><div class="muted">Занятие '+l.n+' · '+fd(l.d)+'</div><h2 style="margin-top:6px">'+l.t+'</h2><div class="muted">Задания ЕГЭ</div><div class="chips">'+l.e.map(n=>'<span class="chip">№ '+n+'</span>').join('')+'</div><h3>Что разбираем</h3><ul class="pts">'+l.p.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="btns">'+(TH[l.n]?'<a class="btn" href="#th-'+l.n+'">Теория с картинками</a>':'')+hwBtn.replace('class="btn"',TH[l.n]?'class="btn ghost"':'class="btn"')+'<span class="muted">'+(r?'Первая попытка: '+r.s+' из '+r.m:(l.n<TEST?'Сдать до '+fd(due(l.n)):'Пишем на занятии'))+'</span></div></section></div>';
+  document.getElementById('cal').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b){sel=+b.dataset.n;plan()}});
+}
+
+function course(){
+  const mm={};M.forEach(m=>m.e.forEach(n=>mm[n]=m.c));
+  view.innerHTML='<h2>Полный план до ЕГЭ</h2><p class="muted">34 задания экзамена и месяц, когда мы их проходим. Цвет — месяц.</p><div class="cov">'+T.map(t=>'<div style="background:var('+mm[t[0]]+')" title="Задание '+t[0]+': '+t[1]+'">'+t[0]+'</div>').join('')+'</div><div class="legend" style="margin-bottom:18px">'+M.filter(m=>m.e.length).map(m=>'<span><i style="background:var('+m.c+')"></i>'+m.n+'</span>').join('')+'</div>'+
+  M.map(m=>'<div class="month"><div><h3><span class="sw" style="background:var('+m.c+')"></span>'+m.n+'</h3><div class="muted">'+m.r+'</div></div><div><p style="font-weight:600">'+m.t+'</p><ul class="cols">'+m.i.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(m.e.length?'<div class="chips">'+m.e.map(n=>'<span class="chip">№ '+n+'</span>').join('')+'</div>':'')+'<div class="muted">'+m.x+'</div></div></div>').join('');
+}
+
+function hwList(){
+  view.innerHTML='<h2>Домашка</h2><p class="muted">Каждая домашка проверяется сразу. Первая попытка идёт в зачёт, потом можно исправить ошибки и посмотреть решения.</p><div class="hwl">'+L.map(l=>{const r=S.hw[l.n]&&S.hw[l.n].first;return '<a class="hwc" href="#hw-'+l.n+'"><div class="r"><span>'+(l.n===TEST?'Контрольная':'ДЗ № '+l.n)+'</span><span class="sc">'+(r?r.s+' / '+r.m:maxOf(l.n)+' б.')+'</span></div><div class="t">'+H[l.n].t+'</div><div class="r"><span>'+(l.n===TEST?'на занятии '+sd(l.d):'сдать до '+sd(due(l.n)))+'</span><span>'+(r?'сдано':'не сдано')+'</span></div></a>'}).join('')+'</div><p class="note">'+(SHEET?'Ответы проверяются сразу, а результат каждой попытки автоматически уходит преподавателю.':'Ответы проверяются прямо в браузере, результаты сохраняются на этом устройстве. Чтобы преподаватель увидел результат, нажмите «Скопировать отчёт» и отправьте его.')+'</p>';
+}
+
+function norm(v){return String(v||'').replace(/\D/g,'')}
+function grade(q,v){
+  const w=q.w||1;
+  if(q.k==='num'){const x=parseFloat(String(v||'').replace(',','.').replace(/\s/g,'').replace('−','-'));const a=parseFloat(q.a.replace(',','.'));return isFinite(x)&&Math.abs(x-a)<0.005?w:0}
+  const s=norm(v);
+  if(q.k==='set')return s.split('').sort().join('')===q.a.split('').sort().join('')?w:0;
+  if(s===q.a)return w;
+  if(w===2&&s.length===q.a.length){let d=0;for(let i=0;i<s.length;i++)if(s[i]!==q.a[i])d++;if(d===1)return 1}
+  return 0;
+}
+function hint(q){if(q.k==='num')return 'число';if(q.m)return q.m.length+' цифры по порядку букв';if(q.k==='set')return q.a.length+' цифры в любом порядке';return q.a.length>1?q.a.length+' цифры в нужном порядке':'одна цифра'}
+
+function hw(id){
+  const h=H[id];if(!h){location.hash='hw';return}
+  const l=L.find(x=>x.n===id);const dr=S.draft[id]||[];const rec=S.hw[id];const sh=shown[id];
+  const qs=h.q.map((q,i)=>{
+    let body='<p>'+q.q+'</p>';
+    if(q.m)body+='<div class="mt"><ol class="lt">'+q.m.map((x,j)=>'<li>'+'АБВГ'[j]+') '+x+'</li>').join('')+'</ol><ol>'+q.o.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>';
+    else if(q.o)body+='<ol>'+q.o.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+    const v=dr[i]||'';const g=sh?grade(q,v):null;const w=q.w||1;
+    const res=sh?'<div class="res"><span class="v">'+(g===w?'Верно':(g>0?'Частично: '+g+' из '+w:'Неверно'))+'</span>'+(g===w?'':' · правильный ответ: <b>'+q.a+'</b>')+'<div>'+q.x+'</div></div>':'';
+    return '<div class="q'+(sh?(g===w?' good':' wrong'):'')+'"><div class="qn">'+(i+1)+(w>1?' · 2 балла':'')+'</div>'+body+'<div class="ans"><label for="a'+i+'">Ответ</label><input id="a'+i+'" data-i="'+i+'" autocomplete="off" inputmode="'+(q.k==='num'?'decimal':'numeric')+'" value="'+esc(v)+'" placeholder="'+hint(q)+'"></div>'+res+'</div>';
+  }).join('');
+  const sc=rec&&rec.first?'<div class="score"><span class="big">'+rec.first.s+' / '+rec.first.m+'</span><span>первая попытка, '+rec.first.at+'</span>'+(SHEET?'<span id="snd">'+(S.q.length?'Отправляю результат преподавателю…':'Результат отправлен преподавателю.')+'</span>':'')+(rec.last&&rec.last.n>1?'<span>последняя: '+rec.last.s+' / '+rec.last.m+' (попыток: '+rec.last.n+')</span>':'')+'</div>':'';
+  view.innerHTML='<div class="btns" style="margin-bottom:10px"><a class="btn ghost" href="#hw">← Все домашки</a></div><h2>'+(id===TEST?'Контрольная':'ДЗ № '+id)+': '+h.t+'</h2><p class="muted">'+(id===TEST?'Пишем на занятии '+fd(l.d)+'.':'После занятия '+fd(l.d)+', сдать до '+fd(due(id))+'.')+(TH[id]?' <a href="#th-'+id+'">Сначала прочитай теорию.</a>':'')+' Ответ — цифры без пробелов или число (дробь через запятую). Максимум '+maxOf(id)+' б.</p>'+sc+'<form id="f">'+qs+'<div class="btns"><button class="btn" type="submit">Проверить</button><button class="btn ghost" type="button" id="rs">Очистить ответы</button><button class="btn ghost" type="button" id="cp">Скопировать отчёт</button></div><div id="cpo"></div></form>';
+  const f=document.getElementById('f');
+  f.addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;S.draft[id]=S.draft[id]||[];S.draft[id][i]=e.target.value;save()});
+  f.addEventListener('submit',e=>{e.preventDefault();const ans=h.q.map((q,i)=>document.getElementById('a'+i).value);S.draft[id]=ans;
+    const s=h.q.reduce((a,q,i)=>a+grade(q,ans[i]),0),m=maxOf(id);const now=new Date();const at=now.getDate()+' '+MO[now.getMonth()]+', '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const wrong=h.q.map((q,i)=>grade(q,ans[i])<(q.w||1)?i+1:0).filter(Boolean);
+    const r=S.hw[id]||{};if(!r.first)r.first={s,m,at,wrong};r.last={s,m,at,wrong,n:((r.last&&r.last.n)||0)+1};S.hw[id]=r;
+    S.q.push({hw:id===TEST?'Контрольная':'ДЗ '+id,title:h.t,attempt:r.last.n,score:s,max:m,pct:Math.round(s/m*100),wrong:wrong.join(', ')||'нет',answers:ans.map((a,i)=>(i+1)+') '+(a||'—')).join('  '),device:now.toLocaleString('ru-RU')});
+    save();shown[id]=true;hw(id);header();window.scrollTo({top:0});sendQ()});
+  document.getElementById('rs').addEventListener('click',()=>{S.draft[id]=[];shown[id]=false;save();hw(id)});
+  document.getElementById('cp').addEventListener('click',async()=>{const r=S.hw[id];const o=document.getElementById('cpo');
+    if(!r||!r.first){o.innerHTML='<p class="muted" style="margin-top:10px">Сначала нажмите «Проверить».</p>';return}
+    const t='Химия ЕГЭ · '+(id===TEST?'Контрольная':'ДЗ № '+id)+' «'+h.t+'»\nПервая попытка: '+r.first.s+' из '+r.first.m+' ('+r.first.at+')'+(r.first.wrong.length?'\nОшибки в вопросах: '+r.first.wrong.join(', '):'\nБез ошибок')+(r.last.n>1?'\nПоследняя попытка: '+r.last.s+' из '+r.last.m+', попыток: '+r.last.n:'');
+    try{await navigator.clipboard.writeText(t);o.innerHTML='<p class="muted" style="margin-top:10px">Отчёт скопирован — отправьте его преподавателю.</p>'}catch(e){o.innerHTML='<textarea readonly aria-label="Текст отчёта">'+esc(t)+'</textarea>';o.querySelector('textarea').select()}});
+}
+
+function exam(){
+  const mm={};M.forEach(m=>m.e.forEach(n=>mm[n]=m.n));
+  view.innerHTML='<h2>ЕГЭ по химии: вторник, 1 июня 2027</h2><div class="figs"><div class="fig"><div class="big">34</div><div>задания: 28 с кратким ответом и 6 с развёрнутым</div></div><div class="fig"><div class="big">56</div><div>первичных баллов максимум</div></div><div class="fig"><div class="big">3:30</div><div>часа на всю работу</div></div><div class="fig"><div class="big">18 · 10 · 6</div><div>заданий базового, повышенного и высокого уровня</div></div></div><p>На экзамене выдают Периодическую систему, таблицу растворимости и ряд напряжений металлов; можно пользоваться непрограммируемым калькулятором.</p>'+
+  '<h3 style="margin-top:24px">Пробники</h3><div class="scroll"><table class="stack"><thead><tr><th>Дата</th><th>Что пишем</th><th class="n">Часть 1, из 36</th><th class="n">Часть 2, из 20</th><th class="n">Всего, из 56</th></tr></thead><tbody>'+P.map(p=>'<tr><td style="white-space:nowrap">'+p[0]+'</td><td>'+p[1]+'</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>').join('')+'</tbody></table></div>'+
+  '<h3 style="margin-top:28px">Все задания</h3><div class="scroll"><table><thead><tr><th class="n">№</th><th>Что проверяет</th><th>Уровень</th><th class="n">Балл</th><th>Проходим</th></tr></thead><tbody>'+T.map(t=>'<tr><td class="n">'+t[0]+'</td><td>'+t[1]+'</td><td class="lv">'+({Б:'базовый',П:'повышенный',В:'высокий'})[t[2]]+'</td><td class="n">'+t[3]+'</td><td style="white-space:nowrap">'+mm[t[0]]+'</td></tr>').join('')+'</tbody></table></div><p class="note">Задания 6–8, 14, 15, 22–24 стоят 2 балла: одна ошибка в позиции — 1 балл. В заданиях 1, 3, 4, 11, 12, 13, 18 порядок цифр не важен.</p>';
+}
+
+function theory(n){
+  const t=TH[n],l=L.find(x=>x.n===n);if(!t||!l){location.hash='plan';return}
+  view.innerHTML='<div class="th"><div class="btns" style="margin-bottom:10px"><a class="btn ghost" href="#plan">← План</a></div><div class="muted">Теория к занятию '+n+' · '+fd(l.d)+'</div><h2 style="margin-top:6px">'+l.t+'</h2>'+
+  t.map(b=>b.r?'<div class="rem"><h3>Запомни</h3><ul>'+b.r.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'<section><h3>'+b.h+'</h3>'+(b.f?'<figure>'+b.f()+'<figcaption>'+b.c+'</figcaption></figure>':'')+b.p.map(x=>'<p>'+x+'</p>').join('')+(b.ex?'<div class="ex"><b>Пример.</b> '+b.ex+'</div>':'')+'</section>').join('')+
+  '<div class="btns" style="margin-top:20px"><a class="btn" href="#hw-'+n+'">Теперь домашка № '+n+'</a></div></div>';
+}
+
+function route(){
+  const h=location.hash.slice(1)||'plan';const v=h.startsWith('hw-')?'hw':(h.startsWith('th-')?'plan':h);
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(h.startsWith('hw-'))hw(+h.slice(3));else if(h.startsWith('th-'))theory(+h.slice(3));else if(h==='course')course();else if(h==='hw')hwList();else if(h==='exam')exam();else plan();
+  header();
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo({top:0})});
+route();sendQ();
+}
+</script>
+</body>
+</html>
